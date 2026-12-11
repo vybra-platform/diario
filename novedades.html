@@ -23,9 +23,11 @@
 </main>
 <script>
 // Abrir esta página no cambia nada. La acción ocurre solo al tocar el botón (POST al servidor).
+// HTTPS obligatorio (salvo la prueba local).
+if (location.protocol === 'http:' && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) location.replace('https:' + location.href.slice(5));
 const API = 'https://script.google.com/macros/s/AKfycbypEGoPY0N7S30QTNsODrcqED9qGJXizk2xyYZ7xr9zfXczoNA141ILGKPwsv7YsNc9/exec';
 const q = new URLSearchParams(location.search);
-const accion = q.get('accion'), datos = {accion, correo:q.get('correo'), vence:q.get('vence'), id:q.get('id'), firma:q.get('firma')};
+const accion = q.get('accion'), datos = {accion, correo:q.get('correo'), emitido:q.get('emitido'), vence:q.get('vence'), id:q.get('id'), sid:q.get('sid'), v:q.get('v'), firma:q.get('firma')};
 const texto = document.getElementById('texto'), boton = document.getElementById('boton'), estado = document.getElementById('estado');
 if (accion === 'confirmar') { texto.textContent = 'Confirma que quieres recibir novedades y recursos de VYBRA en ' + (datos.correo||'tu correo') + '.'; boton.textContent = 'Confirmar'; boton.hidden = false; }
 else if (accion === 'baja') { texto.textContent = '¿Quieres dejar de recibir novedades de VYBRA en ' + (datos.correo||'tu correo') + '?'; boton.textContent = 'Darme de baja'; boton.hidden = false; }
