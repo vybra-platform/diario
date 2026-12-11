@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Novedades · VYBRA</title>
+<style>
+ body{margin:0;background:#120d1f;color:#f4f1ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center}
+ main{max-width:460px;margin:24px;padding:32px;border-radius:20px;background:#1d1631;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+ h1{font-size:22px;margin:0 0 12px;letter-spacing:.02em} p{line-height:1.55;color:#d6d0ea}
+ button{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:#6540cf;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+ button[disabled]{opacity:.6;cursor:default} .ok{color:#b6f5c9} .err{color:#ffb4b4} small{color:#9b93b8}
+</style>
+</head>
+<body>
+<main>
+ <h1>VYBRA</h1>
+ <p id="texto">Cargando…</p>
+ <button id="boton" hidden></button>
+ <p id="estado" role="status"></p>
+ <small>¿Dudas? Escríbenos a soporte@bravahouse.agency</small>
+</main>
+<script>
+// Abrir esta página no cambia nada. La acción ocurre solo al tocar el botón (POST al servidor).
+const API = 'https://script.google.com/macros/s/AKfycbypEGoPY0N7S30QTNsODrcqED9qGJXizk2xyYZ7xr9zfXczoNA141ILGKPwsv7YsNc9/exec';
+const q = new URLSearchParams(location.search);
+const accion = q.get('accion'), datos = {accion, correo:q.get('correo'), vence:q.get('vence'), id:q.get('id'), firma:q.get('firma')};
+const texto = document.getElementById('texto'), boton = document.getElementById('boton'), estado = document.getElementById('estado');
+if (accion === 'confirmar') { texto.textContent = 'Confirma que quieres recibir novedades y recursos de VYBRA en ' + (datos.correo||'tu correo') + '.'; boton.textContent = 'Confirmar'; boton.hidden = false; }
+else if (accion === 'baja') { texto.textContent = '¿Quieres dejar de recibir novedades de VYBRA en ' + (datos.correo||'tu correo') + '?'; boton.textContent = 'Darme de baja'; boton.hidden = false; }
+else texto.textContent = 'Este enlace no es válido. Escríbenos a soporte@bravahouse.agency.';
+boton.addEventListener('click', function(){
+ boton.disabled = true; estado.className = ''; estado.textContent = 'Un momento…';
+ fetch(API, {method:'POST', body: JSON.stringify(datos)})
+  .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(function(out){ estado.className = out.ok ? 'ok' : 'err'; estado.textContent = out.message || 'Listo.'; if (out.ok) boton.hidden = true; else boton.disabled = false; })
+  .catch(function(){ estado.className = 'err'; estado.textContent = 'No pudimos completar la acción. Revisa tu conexión y vuelve a intentarlo.'; boton.disabled = false; });
+});
+</script>
+</body>
+</html>
